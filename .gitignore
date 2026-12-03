@@ -1,0 +1,6 @@
+# Private config: never commit
+firebase-config.js
+.env
+*.env
+.DS_Store
+node_modules/

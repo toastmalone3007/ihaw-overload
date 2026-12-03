@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ihaw Overload · Game</title>
+<script>(function(){var t;try{t=localStorage.getItem('ihaw-time')}catch(e){}if(!t){var h=new Date().getHours();t=h>=6&&h<18?'day':'night'}document.documentElement.dataset.time=t})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scene.css">
+<style>
+/* VOICE: cozy pixel-art idle game, warm and friendly
+   IDEA: a Filipino street-food cart in a night market (or by day), framed by cozy game UI boxes
+   PICTURE: yellow-and-blue cart with wok, glass case and sauce bottles, red tents and string lights behind
+   COLOUR and TYPE: tomato red, cart yellow and blue, wood brown, cream boxes with dark outlines · Silkscreen + DotGothic16 pixel type
+   LAYOUT: wooden HUD bar, scene left, shop boxes right, upgrades shelf below */
+:root{--ink:#33291f;--line:#3a2e26;--cream:#ffffff;--paper:#f2f6fa;--wood2:#5a3826;--tomato:#d0573a;--leaf:#7d9a3a;--teal:#c9532f;--mute:#5f6b78;--gold:#e8b64a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:400 16px/1.55 'DotGothic16',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px max(3vw,14px);background:repeating-linear-gradient(90deg,#c9532f 0 16px,#b4472a 16px 20px);border-bottom:4px solid var(--line);box-shadow:inset 0 -6px 0 #9c3d24}
+.brandimg{height:40px;width:auto;margin-right:10px;image-rendering:pixelated;vertical-align:middle}
+.brand{display:flex;align-items:center;font:700 26px/1 'Silkscreen',monospace;color:#ffffff;text-shadow:3px 0 var(--line),-3px 0 var(--line),0 3px var(--line),0 -3px var(--line),3px 3px var(--line),-3px 3px var(--line),3px -3px var(--line),-3px -3px var(--line),0 6px var(--line)}
+.hud{display:flex;flex-wrap:wrap;gap:8px}
+.box{display:flex;align-items:center;gap:6px;background:var(--cream);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);padding:3px 10px;font-weight:700;white-space:nowrap;min-height:38px}
+.box.big{font-size:24px;padding:2px 12px}
+.box small{font-size:13px;color:var(--mute);font-weight:500}
+button.box:active{transform:translateY(3px);box-shadow:none}
+.user{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--cream);flex-wrap:wrap}
+.btn{border:3px solid var(--line);background:var(--tomato);color:var(--cream);font-weight:700;padding:8px 14px;min-height:44px;box-shadow:0 4px 0 var(--line);text-shadow:2px 2px 0 rgba(74,44,32,.6)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--line)}
+.btn.sec{background:var(--cream);color:var(--ink);text-shadow:none}
+.btn:disabled{background:#d3dae1;color:#5f6b78;text-shadow:none;cursor:not-allowed}
+.preview{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:14px;padding:8px max(3vw,14px);background:#f2f6fa;border-bottom:3px solid var(--line)}
+.preview button{background:var(--paper);border:2px solid var(--line);padding:4px 10px;font-size:14px;font-weight:700}
+main{padding:34px max(3vw,14px) 48px;max-width:1300px;margin:0 auto;display:grid;gap:44px}
+.play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:26px;align-items:stretch}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;min-width:0}
+.stage>.scene{flex:1}
+.stage .sky{flex:1}
+.badges{position:absolute;left:12px;top:10px;z-index:6;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lvl{position:static}
+.tapinfo{font-size:15px;font-weight:700;background:var(--cream);border:3px solid var(--line);padding:2px 10px}
+.float{position:absolute;pointer-events:none;font:700 24px 'Silkscreen',monospace;color:var(--gold);text-shadow:2px 0 var(--line),-2px 0 var(--line),0 2px var(--line),0 -2px var(--line);transform:translate(-50%,-50%);animation:up .9s steps(9) forwards;z-index:6}
+@keyframes up{to{transform:translate(-50%,-170%);opacity:0}}
+.side{display:flex;flex-direction:column;gap:26px}
+.side>.card{flex:1;display:flex;flex-direction:column}
+.side>.card>.counter2{flex:1;align-content:start}
+.card{position:relative;background:var(--cream);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);padding:26px 16px 16px}
+.card h2{position:absolute;top:-18px;left:12px;margin:0;background:var(--teal);color:#ffffff;border:3px solid var(--line);box-shadow:0 3px 0 var(--line),inset 0 -4px 0 #a8432a;padding:0 12px;font:700 17px/1.7 'Silkscreen',monospace;text-shadow:2px 2px 0 rgba(74,44,32,.6)}
+.card .sub{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.list{display:grid;gap:8px}
+.st,.up{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--paper);border:3px solid var(--line);padding:6px 10px;min-height:66px}
+.st:hover:not(:disabled),.up:hover:not(:disabled){background:#eaf2fa}
+.st:active:not(:disabled),.up:active:not(:disabled){transform:translateY(2px)}
+.st:disabled,.up:disabled{cursor:not-allowed}
+.st .ic{flex:none;width:34px;display:flex;justify-content:center}
+.info{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.info b{font-size:17px}
+.sm{font-size:14px;color:var(--mute)}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.own{font-weight:700;font-size:20px}
+.price{display:flex;align-items:center;gap:4px;font-weight:700;background:var(--gold);border:2px solid var(--line);padding:0 6px;white-space:nowrap}
+.st:disabled .price,.up:disabled .price{background:#e3e9ef;color:var(--mute)}
+.st.mystery .ic svg{filter:brightness(0);opacity:.3}
+.st.mystery .info b{letter-spacing:2px}
+.up.owned{background:#efe4d6}.up.owned .price{background:var(--leaf);color:var(--cream)}
+.petspot{position:absolute;right:15%;bottom:12px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer}
+.petspot[hidden]{display:none}
+.petspot svg{animation:bob .7s steps(2) infinite}
+.petspot:focus-visible{outline:3px dashed var(--tomato);outline-offset:4px}
+.pname{background:var(--cream);border:2px solid var(--line);font:700 10px/1.6 'Silkscreen',monospace;padding:0 6px;white-space:nowrap}
+.pname.q{background:var(--gold)}
+.float.heart{color:#e8607a;text-shadow:2px 0 var(--line),-2px 0 var(--line),0 2px var(--line),0 -2px var(--line)}
+.rightcol{display:flex;flex-direction:column;gap:44px}
+.rightcol>.card:last-child{flex:1}
+.petrow{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.petpic{flex:none;display:flex;align-items:flex-end;justify-content:center;width:84px;height:70px;background:#eaf2fa;border:3px solid var(--line);padding-bottom:4px}
+.pn{display:block;font:700 15px 'Silkscreen',monospace;color:var(--tomato)}
+.petrow .sm{display:block;margin-top:2px}
+.hearts{color:#e8607a;letter-spacing:1px}
+.adopt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pick{position:relative}
+.pick input{position:absolute;opacity:0}
+.pick span{display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid var(--line);box-shadow:0 4px 0 var(--line);padding:12px 8px;cursor:pointer;background:var(--paper);min-height:44px}
+.pick input:checked+span{background:#eaf2fa;outline:3px solid var(--teal);outline-offset:-7px}
+.pick input:focus-visible+span{outline:3px dashed var(--tomato);outline-offset:3px}
+.pick b{font:700 13px 'Silkscreen',monospace}
+.pick small{color:var(--mute)}
+.nm{display:block;font-weight:700;margin-bottom:16px}
+.nm input{display:block;width:100%;margin-top:6px;border:3px solid var(--line);padding:10px 12px;font:400 16px 'DotGothic16',sans-serif;background:#fff}
+.nm input:focus{outline:3px dashed var(--tomato);outline-offset:2px}
+.btn.wide{width:100%}
+.mp{position:absolute;right:14%;bottom:3px;z-index:3}
+.counter2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;border:3px solid var(--line);background:linear-gradient(160deg,#eceef1 0%,#c6cad0 38%,#e2e5e9 58%,#b3b8bf 100%);box-shadow:inset 0 2px 0 #fff}
+.tray{flex-direction:column;align-items:stretch;gap:6px;padding:8px;min-height:0;background:linear-gradient(#f4f5f7,#d2d6db);border:3px solid #6f747b;box-shadow:inset 0 0 0 2px #fbfcfd,0 4px 0 #4a4e54}
+.tray:last-child:nth-child(odd){grid-column:1/-1}
+.tray:hover:not(:disabled){background:linear-gradient(#fff,#dde0e4);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #4a4e54,0 0 0 3px var(--gold)}
+.tray:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 0 2px #fff,0 1px 0 #4a4e54}
+.tlabel{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tname{background:var(--cream);border:2px solid var(--line);font:700 11px/1.5 'Silkscreen',monospace;padding:0 6px}
+.tcount{font:700 15px 'Silkscreen',monospace;color:var(--tomato)}
+.spread{position:relative;display:block;height:92px;border:2px solid #8a8f96;background:linear-gradient(#dfe2e6,#b8bcc2);box-shadow:inset 0 4px 8px rgba(0,0,0,.28);overflow:hidden}
+.tray.basket .spread{background:repeating-linear-gradient(45deg,rgba(255,255,255,.32) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(255,255,255,.32) 0 2px,transparent 2px 9px),#7f858d}
+.spr{position:absolute;inset:0}
+.spr i{position:absolute;transform:rotate(-58deg)}
+.spr.ghost i{opacity:.35}
+.spr .more{position:absolute;right:4px;bottom:4px;background:var(--gold);border:2px solid var(--line);font:700 11px 'Silkscreen',monospace;padding:0 5px}
+.tray.mystery .spread i{filter:brightness(0);opacity:.28}
+.tfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.trate{font-size:13px;line-height:1.3;color:#3d4148}
+.bottom{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:26px;align-items:stretch}
+@media(max-width:900px){.bottom{grid-template-columns:minmax(0,1fr)}}
+.store{position:relative;display:flex;flex-direction:column;background:#7a4a2a;border:4px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.signb{background:#2f5aa8;border:4px solid #f2c230;outline:4px solid var(--line);margin:10px 10px 0;text-align:center;padding:8px 12px 6px}
+.signb b{display:block;font:700 clamp(20px,2.6vw,28px)/1.1 'Silkscreen',monospace;color:#ffd84a;text-shadow:3px 3px 0 #1b2a55}
+.signb span{font:700 12px 'Silkscreen',monospace;color:#fff}
+.awn2{height:22px;margin-top:10px;background:repeating-linear-gradient(90deg,#c9532f 0 12px,#b4472a 12px 16px);border-top:4px solid var(--line);border-bottom:4px solid var(--line)}
+.window{flex:1;display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:8px;padding:0 10px 14px;background:#3a3430;align-items:stretch;border-left:10px solid #7a4a2a;border-right:10px solid #7a4a2a}
+.strip{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:2px;border-top:3px solid #8a8a80}
+.strip i{width:18px;height:16px;border:2px solid var(--line);background:#f2c230}
+.strip i:nth-child(5n+2){background:#d63a2e}.strip i:nth-child(5n+3){background:#3aa05a}.strip i:nth-child(5n+4){background:#2f5bb7}.strip i:nth-child(5n){background:#e88aa0}
+.inside{display:flex;flex-direction:column;min-width:0}
+.snacks{display:flex;justify-content:space-between;gap:4px;height:64px;padding:0 4px;overflow:hidden;border-top:3px solid #8a8a80}
+.snacks span{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;padding-top:6px}
+.snacks span::before{content:"";position:absolute;top:0;left:50%;width:2px;height:6px;background:#bdb6a8}
+.snacks i{display:block;width:14px;height:11px;border:2px solid #1e1a17;background:var(--c)}
+.snacks i:nth-child(odd){filter:brightness(1.12)}
+.backshelf{position:relative;height:118px;overflow:hidden;background:
+  linear-gradient(#5a4a3e 0 0) 0 38px/100% 5px no-repeat,linear-gradient(#5a4a3e 0 0) 0 78px/100% 5px no-repeat,
+  repeating-linear-gradient(90deg,#c9a24a 0 10px,#3aa05a 10px 20px,transparent 20px 30px,#d63a2e 30px 40px,transparent 40px 52px) 6px 18px/100% 20px no-repeat,
+  repeating-linear-gradient(90deg,#e8e0d0 0 8px,transparent 8px 16px,#7a3a1a 16px 24px,transparent 24px 34px,#f2c230 34px 44px,transparent 44px 54px) 12px 58px/100% 20px no-repeat,
+  #2c2622}
+.lola{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);line-height:0}
+.lola .fr{display:block}.lola .fr+.fr{position:absolute;left:0;bottom:0;opacity:0}
+.lola .fa{animation:waveA 1s steps(1) infinite}
+.lola .fb{animation:waveB 1s steps(1) infinite}
+@keyframes waveA{0%{opacity:1}50%{opacity:0}}@keyframes waveB{0%{opacity:0}50%{opacity:1}}
+.lolasay{position:absolute;left:calc(50% + 66px);top:12px;max-width:min(300px,46%);background:#fff;border:3px solid #1b2a55;box-shadow:0 3px 0 #1b2a55;padding:5px 10px;font-size:15px;line-height:1.3;color:#1b2a55;pointer-events:none}
+.lolasay small{display:block;font-size:12px;color:#5f6b78}
+.lolasay::before{content:"";position:absolute;left:-12px;top:14px;border:6px solid transparent;border-right-color:#1b2a55}
+.ledge{height:16px;background:linear-gradient(#a8703f 0 6px,#7a4a2a 6px);border-top:3px solid #1e1a17;border-bottom:3px solid #1e1a17}
+@media(max-width:600px){.lolasay{left:auto;right:6px;top:6px;max-width:48%}}
+@media(prefers-reduced-motion:reduce){.lola .fa,.lola .fb{animation:none!important}.lola .fb{opacity:0}}
+.shelf2{flex:1;align-content:center;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px;padding:14px 8px;border:3px solid #8a8a80;border-top:0;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(220,220,210,.16) 22px 24px),repeating-linear-gradient(transparent 0 22px,rgba(220,220,210,.16) 22px 24px),#4a423c}
+.item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;background:var(--paper);border:3px solid var(--line);box-shadow:0 4px 0 #1e1a17;padding:16px 8px 10px;text-align:center;min-height:156px}
+.item:hover:not(:disabled){background:#eaf2fa}
+.item:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #1e1a17}
+.item:disabled{cursor:not-allowed}
+.ic2{height:46px;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.item b{font:700 12px/1.25 'Silkscreen',monospace}
+.item .sm{font-size:13px;line-height:1.3}
+.item .tag{position:absolute;top:-10px;right:-8px;background:var(--gold);border:2px solid var(--line);font-weight:700;padding:0 6px;transform:rotate(6deg);white-space:nowrap}
+.item:disabled:not(.owned) .tag{background:#e3e9ef;color:var(--mute)}
+.item:disabled:not(.owned) .ic2{opacity:.6}
+.item.owned .tag{display:none}
+.item.owned::after{content:"BOUGHT!";position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) rotate(-12deg);border:3px solid var(--teal);color:var(--teal);background:rgba(251,243,226,.85);font:700 15px 'Silkscreen',monospace;padding:2px 8px}
+.locs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.loc{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--paper);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);padding:6px;font:700 11px/1.3 'Silkscreen',monospace;min-height:44px}
+.loc:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.loc[aria-pressed=true]{background:var(--teal);color:var(--cream)}
+.loc:disabled{cursor:not-allowed;color:var(--mute)}
+.loc:disabled .thumb{filter:grayscale(1) brightness(.85)}
+.thumb{position:relative;display:block;height:74px;border:2px solid var(--line);overflow:hidden;background:var(--sky)}
+.thumb .tb,.thumb .tg{position:absolute;left:0;right:0;bottom:10px}
+.thumb .tb svg,.thumb .tg svg{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.thumb.art{background:var(--ad) center 70%/cover no-repeat}
+:root[data-time=night] .thumb.art{background-image:var(--an)}
+.thumb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--street);border-top:2px solid var(--line)}
+:root[data-time=day] .thumb .tg{display:none}
+:root[data-time=night] .thumb .tb.dim{filter:brightness(.5) saturate(.85)}
+.thumb .mc{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:2}
+.thumb .spot{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:38px;height:16px;border:2px dashed #fff4e6;z-index:2;display:flex;align-items:center;justify-content:center;font:700 10px 'Silkscreen',monospace;color:#fff4e6}
+.loc small{font:400 12px 'DotGothic16',sans-serif}
+.sw{height:42px;border:2px solid var(--line)}
+.sw.market{background:repeating-linear-gradient(90deg,transparent 0 10px,#ffd36b 10px 12px) 0 6px/100% 2px no-repeat,linear-gradient(#1d2c3c 0 52%,#b84a2e 52% 70%,#ffb35c 70%)}
+.sw.palengke{background:linear-gradient(90deg,#d63a2e 0 25%,#f2c230 25% 50%,#3aa05a 50% 75%,#2f5bb7 75%) 0 40%/100% 30% no-repeat,linear-gradient(#9cc4da 0 60%,#cbbfad 60%)}
+.sw.barangay{background:linear-gradient(90deg,#e8908a 0 34%,#c9a06a 34% 60%,#ffffff 60%) 0 100%/100% 70% no-repeat,linear-gradient(90deg,transparent 60%,#2f8f88 60%) 0 40%/100% 14% no-repeat,#9cc4da}
+.sw.pares{background:linear-gradient(90deg,#2c3440 0 22%,#ffe9a8 22% 80%,#3c3f48 80%) 0 100%/100% 62% no-repeat,#3c3f48}
+.meter{display:block;width:100%;height:12px;background:#e3e9ef;border:2px solid var(--line)}
+.meter b{display:block;height:100%;width:100%;background:var(--leaf)}
+.sukibox{position:absolute;left:14px;right:14px;top:58px;z-index:5;background:#fffaf0;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);padding:12px 16px 14px}
+.sukibox::after{content:"";position:absolute;left:8%;bottom:-15px;width:16px;height:12px;background:var(--line)}
+.sukibox[hidden],.sukiperson[hidden]{display:none}
+.sukihead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.stitle{font:700 13px 'Silkscreen',monospace;color:var(--tomato);white-space:nowrap}
+.sukihead .meter{flex:1}
+.speech{margin:0;font-size:19px;line-height:1.35;color:var(--ink)}
+.trans{margin-top:10px;background:#eaf2fa;border:2px solid var(--teal);border-left-width:6px;padding:8px 12px;color:#33291f;font-size:18px;line-height:1.4}
+.trans small{display:block;margin-top:4px;color:#8a3a22;font:700 11px/1.4 'Silkscreen',monospace}
+.sukibox .row{margin-top:12px}
+.sukiperson{position:absolute;left:5%;bottom:12px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px}
+.sukiperson .wants{background:#fff;border:2px solid var(--line);padding:2px 4px}
+.mini{position:fixed;right:16px;bottom:16px;width:300px;z-index:25;background:var(--cream);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);padding:8px;display:grid;gap:8px}
+.mini[hidden]{display:none}
+.pipbody{margin:0;background:var(--cream)}
+.pipbody .mini{position:static;width:auto;border:0;box-shadow:none}
+.minihead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.minihead b{font:700 15px 'Silkscreen',monospace;color:var(--tomato)}
+.minibtns{display:flex;gap:6px}
+.minibtns button{background:var(--paper);border:2px solid var(--line);font:700 11px 'Silkscreen',monospace;padding:4px 8px;min-height:32px}
+.miniscene{display:block;width:100%;padding:0;border:0;background:none}
+.miniscene .mthumb{height:150px}
+.mv{position:absolute;left:50%;bottom:20px;transform:translateX(-62%);z-index:2}
+.mv svg,.ms svg{animation:bob 1s steps(2) infinite}
+.mcart{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:3}
+.ms{position:absolute;left:8%;bottom:3px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:1px}
+.ms .wants{background:#fff;border:2px solid var(--line);padding:1px 2px}
+.miniscene:active{transform:translateY(2px)}
+.ministats{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+#miniCoins{font:700 18px 'Silkscreen',monospace}
+.minisuki{background:var(--gold);border:2px solid var(--line);font:700 12px 'Silkscreen',monospace;padding:6px;animation:blinkb 1s steps(2) infinite}
+.minisuki[hidden]{display:none}
+@keyframes blinkb{50%{background:#fff1c0}}
+body.mini .top,body.mini .preview,body.mini main{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--cream);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);font-weight:700;padding:10px 16px;transition:.2s steps(3);z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;background:rgba(43,26,32,.7);display:none;place-items:center;padding:16px;z-index:30}
+.ov.open{display:grid}
+.modal{background:var(--cream);border:4px solid var(--line);box-shadow:0 8px 0 var(--line);padding:24px;width:min(460px,100%)}
+.modal h2{font:700 24px/1.15 'Silkscreen',monospace;margin:0 0 10px;color:var(--tomato);text-shadow:2px 2px 0 var(--line)}
+.modal p{margin:0 0 12px}
+.modal ol{padding-left:22px;margin:10px 0 18px}.modal li{margin:6px 0}
+.rows{background:var(--paper);border:3px solid var(--line);padding:2px 12px;margin:12px 0 18px}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:2px dashed #d3dae1}.rows div:last-child{border:0}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.trans .ailine{display:block;margin-top:8px;padding-top:6px;border-top:2px dotted #b9c8d8;font-size:14px;color:#5f6b78}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img class="brandimg" src="images/logo.png" alt="" onerror="this.remove()">Ihaw Overload</div>
+  <div class="hud">
+    <span class="box big"><span id="coinIc"></span><span id="coins">0</span></span>
+    <span class="box"><span id="ips">₱0</span><small>/ sec</small></span>
+    <button class="box" id="theme" aria-label="Switch between day and night"><span id="themeIc"></span><span id="themeTx"></span></button>
+    <span class="box" id="saved">Saved ✓</span>
+    <button class="box" id="minBtn" aria-label="Minimize to a small floating stall">Minimize</button>
+  </div>
+  <div class="user"><span id="who"></span><button class="btn sec" id="logout">Log out</button></div>
+</header>
+<div class="preview">
+  <span>Preview mode: progress saves in this browser only. Firebase and Hugging Face get connected in the real build.</span>
+  <span><button id="tCoins">+₱1,000</button> <button id="tAway">Pretend I was away 1 hour</button> <button id="tSuki">Suki now</button> <button id="tReset">Reset</button></span>
+</div>
+<main>
+  <section class="play">
+    <div class="stage">
+      <div class="scene" id="scene" aria-label="Your street-food cart">
+        <div class="sky">
+          <div class="clouds" data-p="clouds"></div>
+          <div class="stars" data-p="stars"></div>
+          <div class="orb" data-p="orb"></div>
+          <div class="layer bgbase" data-p="bgbase"></div>
+          <div class="layer bgglow" data-p="bgglow"></div>
+          <div class="layer strings" data-p="lights"></div>
+          <div class="badges"><span class="box lvl" id="level"></span><span class="tapinfo" id="tapinfo"></span></div>
+          <span class="scene-note">Background art → AI image #2</span>
+          <button class="cart" id="grill" aria-label="Tap the cart to cook and earn coins">
+            <span class="carttop">
+              <span class="vendor" data-p="vendor"></span>
+              <span class="case"><span class="casesign">IHAW OVERLOAD</span><span class="shelf" id="caseFood"></span></span>
+              <span class="wokwrap"><span class="smoke"><i></i><i></i><i></i></span><span data-p="wok"></span></span>
+              <span class="bottles" data-p="bottles"></span>
+            </span>
+            <span class="cartbody"><span class="panel">TAP TO COOK!</span></span>
+            <span class="wheel l" data-p="wheel"></span><span class="wheel r" data-p="wheel"></span>
+          </button>
+        </div>
+        <div class="street" id="street"><div class="sukiperson" id="sukiP" hidden></div><button class="petspot" id="petSpot" hidden></button></div>
+        <div class="sukibox" id="suki" hidden aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card"><h2>Food stations</h2><p class="sub">Each one sells food every second, even while you're away.</p><div class="counter2" id="shop"></div></div>
+    </div>
+  </section>
+  <section class="bottom">
+    <div class="store" aria-label="Sari-sari store: upgrades">
+      <div class="signb"><b>SARI-SARI STORE</b><span>Upgrades for your stall · Bili na!</span></div>
+      <div class="awn2"></div>
+      <div class="window">
+        <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="inside">
+          <div class="snacks" id="snacks" aria-hidden="true"></div>
+          <div class="backshelf" aria-hidden="true">
+            <span class="lola"><span class="fr fa" id="lola1"></span><span class="fr fb" id="lola2"></span></span>
+            <span class="lolasay">Anak, ano'ng gusto mong ipa-upgrade?<small>“Dear, what would you like to upgrade?”</small></span>
+          </div>
+          <div class="ledge"></div>
+          <div class="shelf2" id="ups"></div>
+        </div>
+        <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="rightcol">
+      <div class="card"><h2>Locations</h2><p class="sub">Move your cart as your stall grows.</p><div class="locs" id="locs" role="group" aria-label="Choose your location"></div></div>
+      <div class="card" id="petCard"><h2>Stray friend</h2><div id="petBody"></div></div>
+    </div>
+  </section>
+</main>
+<div class="mini" id="mini" hidden>
+  <div class="minihead"><b>Ihaw Overload</b><span class="minibtns"><button id="popBtn" title="Keep the stall on top of other windows">Pop out</button><button id="expBtn">Open</button></span></div>
+  <button class="miniscene" id="miniScene" aria-label="Tap to cook and earn coins"></button>
+  <div class="ministats"><span id="miniCoins"></span><span id="miniIps"></span></div>
+  <button class="minisuki" id="miniSuki" hidden>A suki is waiting! Tap to serve</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script src="scene.js"></script>
+<script>
+// The game starts after login/save data is loaded (see the module script at the bottom).
+window.bootGame=function(cloudData){
+const $=id=>document.getElementById(id);
+const {sprite,person}=Pixel;
+const ST=[
+  {id:'fishball',name:'Fishball cart',say:'fishball',base:15,ips:0.5},
+  {id:'isaw',name:'Isaw grill',say:'isaw',base:110,ips:3},
+  {id:'kwek',name:'Kwek-kwek fryer',say:'kwek-kwek',base:700,ips:14},
+  {id:'bbq',name:'BBQ grill',say:'BBQ',base:4500,ips:60},
+  {id:'betamax',name:'Betamax grill',say:'betamax',base:28000,ips:280}
+];
+const UP=[
+  {id:'fan',icon:'fan',name:'Pamaypay',desc:'Hand fan: your taps earn 2×',cost:60},
+  {id:'lights',icon:'lights',name:'String lights',desc:'Suki drop by twice as often',cost:900},
+  {id:'sauce',icon:'sauce',name:'Secret sawsawan',desc:'All food earns +50%',cost:2500},
+  {id:'kuya',icon:'kuya',name:'Hire Kuya Jun',desc:'Fishball and isaw earn 3×',cost:8000},
+  {id:'tarp',icon:'tarp',name:'Bigger tarp',desc:'All food earns 2×',cost:75000}
+];
+const LV=[[0,'Sidewalk stall'],[500,'Kanto favourite'],[15000,'Barangay star'],[300000,'Night-market legend']];
+const CL=window.cloud||null; // set when Firebase login is active
+const KEY='ihaw-idle-v1'+(CL?'-'+CL.uid:'');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const FRESH={coins:0,total:0,owned:{},ups:{},seenTutorial:false,lastSaved:Date.now(),loc:'market',pet:null,petAsked:false};
+const local=store.get(KEY);
+let S=Object.assign({},FRESH,(cloudData&&local)?(((local.lastSaved||0)>(cloudData.lastSaved||0))?local:cloudData):(cloudData||local||{}));S.owned=Object.assign({},S.owned);S.ups=Object.assign({},S.ups);
+const user=CL?{email:CL.email}:store.get('ihaw-user');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let noSave=false;
+const TL=['','isang','dalawang','tatlong'],TL1=['','Isa','Dalawa','Tatlo'],EN=['','one','two','three'];
+const SKIN=['#f1c9a5','#d9a27a','#b97a52','#8d5a3b'],SHIRT=['#3f7cc8','#e0a72e','#7b5bb5','#2f9e8f','#d9653b','#5f9a3c','#e88aa0'],PANTS=['#3b3a4a','#4a5a7a','#5a4636'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const randPerson=()=>({skin:pick(SKIN),shirt:pick(SHIRT),pants:pick(PANTS),hair:Math.random()<.5});
+
+/* economy */
+const cnt=id=>S.owned[id]||0;
+const cost=s=>Math.ceil(s.base*Math.pow(1.15,cnt(s.id)));
+const nextBoost=n=>n<10?10:n<25?25:n<50?50:null;
+function mult(s){let m=1;const n=cnt(s.id);if(n>=10)m*=2;if(n>=25)m*=2;if(n>=50)m*=2;if(S.ups.sauce)m*=1.5;if(S.ups.tarp)m*=2;if(S.ups.kuya&&(s.id==='isaw'||s.id==='fishball'))m*=3;if(S.pet)m*=1.1;return m;}
+const ips=()=>ST.reduce((a,s)=>a+cnt(s.id)*s.ips*mult(s),0);
+const tapVal=()=>(1+ips()*0.05)*(S.ups.fan?2:1);
+const revealed=(s,i)=>i===0||cnt(s.id)>0||S.total>=s.base*0.4;
+function N(n){if(n<10)return(Math.floor(n*10)/10).toString();if(n<1000)return Math.floor(n).toLocaleString();const u=['K','M','B','T'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++;}return n.toFixed(n<10?2:n<100?1:0)+u[i];}
+const earn=v=>{S.coins+=v;S.total+=v;};
+
+function hud(){
+  $('coins').textContent='₱'+N(S.coins);
+  $('ips').textContent='₱'+N(ips());
+  $('level').textContent=LV.filter(l=>S.total>=l[0]).pop()[1];
+  $('tapinfo').textContent='+₱'+N(tapVal())+' per tap';
+  if(typeof miniCoins!=='undefined'&&(miniMode||pip)){miniCoins.textContent='₱'+N(S.coins);miniIps.textContent='₱'+N(ips())+' / sec';}
+}
+function updTheme(){const day=Pixel.getTime()==='day';$('themeIc').innerHTML=day?Pixel.moon(3):Pixel.sun(3);$('themeTx').textContent=day?'Night':'Day';}
+const FRIED={fishball:1,kwek:1};
+function spreadHTML(id,n,show){
+  const ghost=show&&n===0,k=show?(n||3):4,cnt=Math.min(k,12);let h='';
+  for(let i=0;i<cnt;i++){const col=i%6,row=Math.floor(i/6);h+=`<i style="left:${4+col*15+row*6}%;top:${row*40+2}px">${sprite(id,3)}</i>`;}
+  if(show&&n>12)h+=`<b class="more">+${n-12}</b>`;
+  return `<span class="spr${ghost?' ghost':''}">${h}</span>`;
+}
+function buildShop(){$('shop').innerHTML=ST.map(s=>`<button class="st tray${FRIED[s.id]?' basket':''}" data-s="${s.id}"><span class="tlabel"><span class="tname" data-k="name"></span><span class="tcount" data-k="own"></span></span><span class="spread" data-k="spread"></span><span class="tfoot"><span class="trate" data-k="desc"></span><span class="price" data-k="cost"></span></span></button>`).join('');updShop();}
+function updShop(){
+  [...$('shop').children].forEach((el,i)=>{const s=ST[i],n=cnt(s.id),c=cost(s),show=revealed(s,i),nb=nextBoost(n);
+    el.classList.toggle('mystery',!show);
+    el.querySelector('[data-k=name]').textContent=show?s.name:'? ? ?';
+    el.querySelector('[data-k=desc]').textContent=show?`₱${N(s.ips*mult(s))}/sec each`+(nb?` · 2× at ${nb}`:''):'Earn more to discover';
+    el.querySelector('[data-k=own]').textContent=n?'×'+n:'';
+    const sk=show?String(n):'m';if(el.dataset.sk!==sk){el.dataset.sk=sk;el.querySelector('[data-k=spread]').innerHTML=spreadHTML(s.id,n,show);}
+    el.setAttribute('aria-label',show?`${s.name}, you own ${n}. Buy one for ₱${N(c)}`:'Locked food station');
+    el.querySelector('[data-k=cost]').textContent='₱'+N(c);
+    el.disabled=!show||S.coins<c;});
+}
+/* sari-sari store: Lola (waving behind the counter) and hanging snack packets */
+function lolaSprite(f){
+  const m=['....gggg......','...gGGGGg.....','..gggggggg....','.gggggggggg...','.gkkkkkkkkg...','.oleloolelo...','.kkkkkkkkkk...','.kkkmmmmkkk...','..kkkkkkkk....','...kkkkkk.....','..SSSkkSSS....','.SSsSSSSsSS...','SSSSSsSSSSSS..','SsSSSSSSsSSS..'].map(r=>r.split(''));
+  const put=(c,pts)=>pts.forEach(([x,y])=>m[y][x]=c);
+  if(f)put('k',[[12,3],[13,3],[12,4],[13,4],[12,5],[12,6],[11,7]]);else put('k',[[11,3],[12,3],[11,4],[12,4],[11,5],[11,6],[11,7]]);
+  put('S',[[11,8],[11,9],[11,10]]);
+  return Pixel.px(m.map(r=>r.join('')),{g:'#c9c9d2',G:'#eeeef4',k:'#c98d63',o:'#2a1a14',e:'#2a1a14',m:'#8a3a2a',S:'#4f7fd1',s:'#dfe9ff',l:'#dff1fa'},6);}
+$('lola1').innerHTML=lolaSprite(0);$('lola2').innerHTML=lolaSprite(1);
+{const C=['#f2c230','#d63a2e','#3aa05a','#2f5bb7','#e88aa0','#f08a2a','#7a3aa8'];let h='';
+ for(let i=0;i<22;i++){const n=2+((i*7)%4),c=C[(i*3)%C.length];h+=`<span style="--c:${c}">${'<i></i>'.repeat(n)}</span>`;}
+ $('snacks').innerHTML=h;}
+function buildUps(){$('ups').innerHTML=UP.map(u=>`<button class="item" data-u="${u.id}"><span class="tag" data-k="c"></span><span class="ic2">${Pixel.icon(u.icon,u.icon==='kuya'?2:4)}</span><b>${u.name}</b><span class="sm">${u.desc}</span></button>`).join('');updUps();}
+function updUps(){[...$('ups').children].forEach((el,i)=>{const u=UP[i],own=!!S.ups[u.id];el.querySelector('[data-k=c]').textContent='₱'+N(u.cost);el.disabled=own||S.coins<u.cost;el.classList.toggle('owned',own);el.setAttribute('aria-label',u.name+(own?', bought':', ₱'+N(u.cost)));});}
+function buildCase(){const items=[];ST.forEach(s=>{for(let i=0;i<Math.min(cnt(s.id),2);i++)items.push(s.id);});$('caseFood').innerHTML=(items.length?items:['fishball']).slice(0,8).map(f=>sprite(f,2)).join('');}
+
+ /* locations */
+let openLocs=0;
+// location picture: the AI background if it loaded, otherwise the pixel drawing
+function locPic(id){const a=Pixel.art(id);if(a)return {cls:' art',style:` style="--ad:url('${a.day}');--an:url('${a.night}')"`,inner:''};
+  const L=Pixel.drawLoc(id);return {cls:'',style:'',inner:`<span class="tb${L.market?'':' dim'}">${L.base}</span><span class="tg">${L.glow}</span>`};}
+function thumb(l,open){const P=locPic(l.id),here=S.loc===l.id;
+  return `<span class="thumb${P.cls}"${P.style} aria-hidden="true">${P.inner}${here?`<span class="mc">${Pixel.miniCart(2)}</span>`:open?'<span class="spot">P</span>':''}</span>`;}
+function renderLocs(){openLocs=Pixel.LOCS.filter(l=>S.total>=l.need).length;
+  $('locs').innerHTML=Pixel.LOCS.map(l=>{const open=S.total>=l.need;return `<button class="loc" data-l="${l.id}" aria-pressed="${S.loc===l.id}" ${open?'':'disabled'}>${thumb(l,open)}${l.name}<small>${open?(S.loc===l.id?'Parked here':'Tap to move here'):'Earn ₱'+N(l.need)}</small></button>`}).join('');}
+function checkLocs(){const n=Pixel.LOCS.filter(l=>S.total>=l.need).length;if(n>openLocs){const l=Pixel.LOCS[n-1];renderLocs();toast(`New location unlocked: ${l.name}!`);}}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.className='toast show';clearTimeout(tt);tt=setTimeout(()=>t.className='toast',2400);}
+function floatText(t,e,cls){const sc=$('scene'),r=sc.getBoundingClientRect();const f=document.createElement('span');f.className='float'+(cls?' '+cls:'');f.textContent=t;
+  const x=(e&&e.clientX)?e.clientX-r.left:r.width/2,y=(e&&e.clientY)?e.clientY-r.top:r.height*0.6;
+  f.style.left=x+'px';f.style.top=y+'px';sc.appendChild(f);setTimeout(()=>f.remove(),950);}
+function save(){if(noSave)return;S.lastSaved=Date.now();store.set(KEY,S);cloudDirty=true;if(!CL)$('saved').textContent='Saved ✓';}
+let cloudDirty=false;
+function cloudSync(){if(!CL||!cloudDirty||noSave)return;cloudDirty=false;$('saved').textContent='Saving…';CL.save(S).then(()=>{$('saved').textContent='Saved ✓';}).catch(()=>{cloudDirty=true;$('saved').textContent='Offline';});}
+let paused=false;
+function modal(html,btns){
+  paused=true;
+  $('modal').innerHTML=html+`<div class="acts">${btns.map((b,i)=>`<button class="btn${b[2]?'':' sec'}" data-m="${i}">${b[0]}</button>`).join('')}</div>`;
+  $('ov').classList.add('open');const l=$('modal').querySelector('.acts .btn:last-child');if(l)l.focus();
+  $('modal').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('ov').classList.remove('open');paused=false;const fn=btns[+b.dataset.m][1];if(fn)fn();};
+}
+const fmtT=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?`${h} h ${m%60} m`:m?`${m} min`:`${Math.floor(ms/1000)} sec`;};
+
+/* suki */
+let suki=null,sukiT=40000,showTr=false;
+const sukiEvery=()=>(S.ups.lights?30000:60000)*(S.pet?0.85:1);
+function makeSuki(){
+  const owned=ST.filter(s=>cnt(s.id)>0),s=owned.length?pick(owned):ST[0],n=1+Math.floor(Math.random()*3);
+  const kuya=Math.random()<.5,a=kuya?'Kuya':'Ate',ae=kuya?'Brother':'Sister',t=Math.floor(Math.random()*3);
+  const line=[`${a}, pabili po ng ${TL[n]} ${s.say}.`,`${a}, may ${s.say} pa po ba? ${TL1[n]} lang po.`,`Pa-take out po ng ${TL[n]} ${s.say}. Salamat po!`][t];
+  const tr=[`${ae}, may I buy ${EN[n]} ${s.say}, please?`,`${ae}, do you still have ${s.say}? Just ${EN[n]}, please.`,`${cap(EN[n])} ${s.say} to go, please. Thank you!`][t];
+  return Object.assign({line,tr,food:s.id,reward:Math.max(25,ips()*30),left:25000,max:25000},randPerson());
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function transHTML(){
+  if(suki.busy)return `<div class="trans">Translating…<small>HUGGING FACE · loading the translation model (first time only)</small></div>`;
+  if(suki.ai)return `<div class="trans">“${suki.tr}”<small>IN ENGLISH</small><span class="ailine">Hugging Face AI says: “${esc(suki.ai)}”</span></div>`;
+  return `<div class="trans">“${suki.tr}”<small>IN ENGLISH · ${suki.fail?'backup translation (Hugging Face unavailable)':window.hfTranslate?'':'preview text (Hugging Face not set up yet)'}</small></div>`;
+}
+function renderSuki(){
+  const el=$('suki'),p=$('sukiP');miniSuki.hidden=!suki;if(miniMode||pip)renderMini();
+  if(!suki){el.hidden=true;p.hidden=true;return;}
+  el.hidden=false;p.hidden=false;
+  p.innerHTML=`<span class="wants">${sprite(suki.food,2)}</span>${person(suki,5)}`;
+  el.innerHTML=`<div class="sukihead"><span class="stitle">A suki is here!</span><span class="meter" aria-label="Patience"><b id="sukiBar"></b></span></div>
+    <p class="speech">“${suki.line}”</p>
+    ${showTr?transHTML():''}
+    <div class="row"><button class="btn sec" data-a="tr">${showTr?'Hide translation':'Translate'}</button><button class="btn" data-a="serve">Serve +₱${N(suki.reward)}</button></div>`;
+}
+$('suki').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!suki)return;
+  if(b.dataset.a==='tr'){showTr=!showTr;if(showTr&&window.hfTranslate&&!suki.ai&&!suki.busy){const me=suki;me.busy=true;me.fail=false;window.hfTranslate(me.line).then(t=>{me.ai=t;}).catch(err=>{console.warn('Hugging Face translation failed:',err);me.fail=true;}).finally(()=>{me.busy=false;if(suki===me)renderSuki();});}renderSuki();return;}
+  earn(suki.reward);floatText('+₱'+N(suki.reward),e);toast(`Salamat! Your suki paid ₱${N(suki.reward)}.`);suki=null;showTr=false;renderSuki();hud();save();};
+
+/* stray pet: adopt an aspin (dog) or puspin (cat) */
+const PETDEF={dog:{kind:'aspin',def:'Bantay'},cat:{kind:'puspin',def:'Mingming'}};
+const STRAY_AT=150;let strayType=Math.random()<.5?'dog':'cat',strayShown=false;
+function hearts(n){return '♥'.repeat(Math.min(5,1+Math.floor(n/10)));}
+function renderPet(){
+  const spot=$('petSpot'),b=$('petBody');
+  if(S.pet){spot.hidden=false;spot.innerHTML=`<span class="pname">${esc(S.pet.name)}</span>${Pixel.pet(S.pet.type,4)}`;spot.setAttribute('aria-label','Pet '+S.pet.name);}
+  else if(S.total>=STRAY_AT){spot.hidden=false;spot.innerHTML=`<span class="pname q">?</span>${Pixel.pet(strayType,4)}`;spot.setAttribute('aria-label','A stray is here. Tap to adopt');}
+  else spot.hidden=true;
+  if(S.pet){const love=S.pet.love||0;
+    b.innerHTML=`<div class="petrow"><span class="petpic">${Pixel.pet(S.pet.type,5)}</span><div><b class="pn">${esc(S.pet.name)}</b><span class="sm">Your ${PETDEF[S.pet.type].kind} · <span class="hearts">${hearts(love)}</span> ${love} pets</span><span class="sm">Lucky charm: +10% earnings and suki visit more often.</span></div></div><button class="btn wide" data-pet="pat">Pet ${esc(S.pet.name)}</button>`;}
+  else b.innerHTML=`<p class="sub">${S.total>=STRAY_AT?'A stray has been hanging around your cart. Give them a home?':`A stray might visit once your cart gets busier (₱${STRAY_AT} earned).`}</p><button class="btn wide" data-pet="adopt" ${S.total>=STRAY_AT?'':'disabled'}>Adopt a stray</button>`;
+}
+function adoptModal(){
+  modal(`<h2>A stray found you!</h2><p>An aspin and a puspin have been hanging around your cart. Who comes home with you?</p>
+    <div class="adopt" role="radiogroup" aria-label="Choose a pet">
+      <label class="pick"><input type="radio" name="pt" value="dog" ${strayType==='dog'?'checked':''}><span>${Pixel.pet('dog',5)}<b>Aspin</b><small>dog</small></span></label>
+      <label class="pick"><input type="radio" name="pt" value="cat" ${strayType==='cat'?'checked':''}><span>${Pixel.pet('cat',5)}<b>Puspin</b><small>cat</small></span></label>
+    </div>
+    <label class="nm">Give them a name<input id="petName" maxlength="16" placeholder="e.g. Bantay or Mingming"></label>`,
+    [['Maybe later',()=>{S.petAsked=true;save();}],['Adopt',()=>{const t=(document.querySelector('input[name=pt]:checked')||{}).value||strayType;const n=(($('petName')||{}).value||'').trim().slice(0,16)||PETDEF[t].def;S.pet={type:t,name:n,love:0};save();renderPet();renderMini();hud();updShop();toast(`Welcome home, ${n}! Your stall feels luckier already.`);},true]]);
+}
+function patPet(e){if(!S.pet){adoptModal();return;}S.pet.love=(S.pet.love||0)+1;floatText('♥',e&&e.clientX?e:null,'heart');renderPet();save();}
+function checkStray(){if(!S.pet&&S.total>=STRAY_AT&&!strayShown){strayShown=true;renderPet();if(!S.petAsked)toast('A stray is hanging around your cart! Tap them to say hi.');}}
+$('petSpot').onclick=patPet;
+$('petCard').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b||b.disabled)return;if(b.dataset.pet==='adopt')adoptModal();else patPet(null);};
+
+/* minimize / pop-out */
+const mini=$('mini'),miniCoins=$('miniCoins'),miniIps=$('miniIps'),miniSuki=$('miniSuki'),miniScene=$('miniScene');
+let pip=null,miniMode=false;
+const VENDOR={vendor:true,skin:'#d9a27a',shirt:'#f3e6d6',pants:'#3b3a4a'};
+function renderMini(){const P=locPic(S.loc);
+  miniScene.innerHTML=`<span class="thumb mthumb${P.cls}"${P.style} aria-hidden="true">${P.inner}`+
+    `<span class="mv">${person(VENDOR,3)}</span><span class="mcart">${Pixel.miniCart(5)}</span>`+
+    (S.pet?`<span class="mp">${Pixel.pet(S.pet.type,2)}</span>`:'')+(suki?`<span class="ms"><span class="wants">${sprite(suki.food,1)}</span>${person(suki,3)}</span>`:'')+`</span>`;}
+addEventListener('pixel-art',()=>{renderLocs();if(miniMode)renderMini();});
+function setMini(on){miniMode=on;document.body.classList.toggle('mini',on);if(!pip)mini.hidden=!on;if(on){renderMini();toast('Minimized. Your stall keeps selling!');}}
+async function popOut(){
+  if(pip){pip.close();return;}
+  if(!('documentPictureInPicture' in window)){toast('Pop-out works in Chrome or Edge. The mini stall stays here instead.');return;}
+  try{
+    const w=await documentPictureInPicture.requestWindow({width:320,height:290});
+    [...document.styleSheets].forEach(ss=>{try{const st=w.document.createElement('style');st.textContent=[...ss.cssRules].map(r=>r.cssText).join('\n');w.document.head.appendChild(st);}catch(e){if(ss.href){const l=w.document.createElement('link');l.rel='stylesheet';l.href=ss.href;w.document.head.appendChild(l);}}});
+    w.document.documentElement.dataset.time=Pixel.getTime();w.document.body.className='pipbody';
+    renderMini();w.document.body.append(mini);mini.hidden=false;pip=w;$('popBtn').textContent='Pop in';
+    w.addEventListener('pagehide',()=>{document.body.append(mini);pip=null;$('popBtn').textContent='Pop out';mini.hidden=!miniMode;});
+  }catch(e){toast("Pop-out isn't allowed here. It will work when the game runs from your own site in Chrome.");}
+}
+$('minBtn').onclick=()=>setMini(true);
+$('expBtn').onclick=()=>{if(pip)pip.close();setMini(false);};
+$('popBtn').onclick=popOut;
+miniScene.onclick=()=>{const v=tapVal();earn(v);hud();miniCoins.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:180});};
+miniSuki.onclick=()=>{if(pip)pip.close();setMini(false);$('scene').scrollIntoView({behavior:'smooth',block:'center'});};
+
+/* walkers */
+let walkT=0;const WALK=2600;
+function spawnWalker(){
+  if(reduce||document.hidden)return;const r=ips();if(r<=0)return;
+  const w=document.createElement('div');w.className='walker';w.style.setProperty('--d',(8+Math.random()*3).toFixed(1)+'s');
+  w.innerHTML=`<span class="paid">+₱${N(r*WALK/1000)}</span>${person(randPerson(),Math.random()<.5?4:5)}`;
+  $('street').appendChild(w);w.addEventListener('animationend',ev=>{if(ev.animationName==='walk')w.remove();});
+}
+
+/* input */
+$('grill').onclick=e=>{const v=tapVal();earn(v);floatText('+₱'+N(v),e);hud();updShop();updUps();};
+$('locs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled||S.loc===b.dataset.l)return;S.loc=b.dataset.l;Pixel.buildScene(document,S.loc);renderLocs();renderMini();save();toast(`Your cart is now parked at ${Pixel.LOCS.find(l=>l.id===S.loc).name}!`);};
+$('theme').onclick=()=>{const t=Pixel.toggleTime();updTheme();if(pip)pip.document.documentElement.dataset.time=t;toast(t==='day'?'Good morning! It’s daytime at the stall.':'The night market is open!');};
+$('shop').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const s=ST.find(x=>x.id===b.dataset.s),c=cost(s);if(S.coins<c)return;
+  S.coins-=c;S.owned[s.id]=cnt(s.id)+1;const n=cnt(s.id);if(n===1)toast(`${s.name} is open for business!`);else if(n===10||n===25||n===50)toast(`${s.name} ×${n}! Earnings doubled.`);
+  buildCase();hud();updShop();updUps();save();};
+$('ups').onclick=e=>{const b=e.target.closest('[data-u]');if(!b||b.disabled)return;const u=UP.find(x=>x.id===b.dataset.u);if(S.coins<u.cost||S.ups[u.id])return;
+  S.coins-=u.cost;S.ups[u.id]=true;toast(`${u.name} bought! ${u.desc}.`);hud();updShop();updUps();save();};
+$('logout').onclick=async()=>{save();if(CL){try{await CL.save(S);await CL.logout();}catch(e){}}store.del('ihaw-user');location.href='index.html';};
+$('tCoins').onclick=()=>{earn(1000);hud();updShop();updUps();};
+$('tSuki').onclick=()=>{suki=makeSuki();showTr=false;renderSuki();};
+$('tAway').onclick=()=>{S.lastSaved=Date.now()-3600e3;store.set(KEY,S);noSave=true;(CL?CL.save(S):Promise.resolve()).finally(()=>location.reload());};
+$('tReset').onclick=()=>modal('<h2>Reset the game?</h2><p>This clears your coins, stations and upgrades in this preview.</p>',[['Cancel',null],['Reset',()=>{noSave=true;store.del(KEY);(CL?CL.save(Object.assign({},FRESH,{lastSaved:Date.now()})):Promise.resolve()).finally(()=>location.reload());},true]]);
+addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudSync();}});
+addEventListener('pagehide',save);
+
+/* loop */
+let last=performance.now(),uiT=0,saveT=0,cloudT=0;
+setInterval(()=>{
+  const now=performance.now(),dt=Math.min(1000,now-last);last=now;if(paused)return;
+  earn(ips()*dt/1000);
+  walkT+=dt;if(walkT>WALK){walkT=0;spawnWalker();}
+  if(suki){suki.left-=dt;const b=$('sukiBar');if(b){const p=Math.max(0,suki.left/suki.max*100);b.style.width=p+'%';b.style.background=p<30?'#d9463b':'var(--leaf)';}
+    if(suki.left<=0){suki=null;showTr=false;renderSuki();toast('Your suki had to go. They’ll be back!');}}
+  else{sukiT-=dt;if(sukiT<=0){sukiT=sukiEvery();suki=makeSuki();showTr=false;renderSuki();}}
+  hud();
+  uiT+=dt;if(uiT>250){uiT=0;updShop();updUps();checkLocs();checkStray();}
+  saveT+=dt;if(saveT>5000){saveT=0;save();}
+  cloudT+=dt;if(cloudT>15000){cloudT=0;cloudSync();}
+},100);
+
+$('who').textContent=user&&user.email?user.email:'Guest';
+{const pv=document.querySelector('.preview');if(pv&&CL){if(!/dev/.test(location.search))pv.remove();else pv.firstElementChild.textContent='Testing tools (only shown when the address ends with ?dev).';}}
+$('coinIc').innerHTML=Pixel.coin(3);
+if(!Pixel.LOCS.some(l=>l.id===S.loc&&S.total>=l.need))S.loc='market';
+Pixel.buildScene(document,S.loc);renderLocs();renderPet();buildShop();buildUps();buildCase();hud();updTheme();
+
+const away=Math.min(Date.now()-S.lastSaved,8*3600e3),offline=ips()*away/1000*0.5;
+if(!S.seenTutorial){
+  modal(`<h2>Welcome to your cart!</h2><ol>
+    <li><b>Tap the cart</b> to cook and earn your first coins.</li>
+    <li>Buy <b>food stations</b>. They sell every second, even when you're not tapping.</li>
+    <li><b>Upgrades</b> multiply what you earn.</li>
+    <li>Sometimes a <b>suki</b> (regular) drops by with a request in Taglish. Tap <b>Translate</b>, then serve them for a bonus.</li>
+    <li>Keep an eye out for a <b>stray</b> near your cart. Adopt them for good luck!</li>
+    <li>Use the <b>Day / Night</b> button to switch the scene, and unlock new <b>locations</b> as your stall grows.</li>
+    <li>Close the game anytime. Your stall keeps earning while you're away.</li></ol>`,
+    [['Start cooking',()=>{S.seenTutorial=true;save();},true]]);
+}else if(away>30000&&offline>=1){
+  modal(`<h2>Welcome back!</h2><p>Your stall kept selling while you were gone.</p><div class="rows"><div><span>Time away</span><b>${fmtT(away)}</b></div><div><span>Earning rate while away</span><b>₱${N(ips()*0.5)} / sec</b></div><div><span>Coins earned</span><b>+₱${N(offline)}</b></div></div>`,
+    [[`Collect ₱${N(offline)}`,()=>{earn(offline);hud();updShop();updUps();save();toast(`+₱${N(offline)} collected`);},true]]);
+}
+};
+</script>
+<script type="module">
+// 1) Hugging Face: translate suki requests with a Hugging Face translation model.
+//    It runs right in the browser with Transformers.js (Hugging Face's JavaScript library):
+//    free, no server, no tokens. The model downloads once (~75 MB), then the browser caches it.
+let settings={};try{settings=await import('./settings.js');}catch(e){}
+// Food glossary: the model does not know Filipino street-food names (it read "isaw" as "irons"),
+// so swap them for everyday English words before translating, then put the real names back.
+const GLOSS=[[/kwek[- ]?kwek/gi,'eggs','kwek-kwek'],[/\bisaw\b/gi,'sausages','isaw'],[/\bbetamax\b/gi,'cakes','betamax'],[/\bfish ?balls?\b/gi,'meatballs','fishballs']];
+const prepTL=t=>{let s=t.replace(/pa-?take[- ]?out/gi,'Pabalot');GLOSS.forEach(([re,w])=>{s=s.replace(re,w);});return s;};
+const postEN=t=>{let s=t;[[/\beggs?\b/gi,'kwek-kwek'],[/\bsausages?\b/gi,'isaw'],[/\bcakes?\b/gi,'betamax'],[/\bmeatballs?\b/gi,'fishballs']].forEach(([re,w])=>{s=s.replace(re,w);});return s;};
+
+if(settings.HF_MODEL){
+  let pipe=null;
+  const load=()=>pipe||(pipe=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3')
+    .then(({pipeline})=>pipeline('translation',settings.HF_MODEL,{dtype:'q8'}))
+    .catch(e=>{pipe=null;throw e;}));
+  window.hfTranslate=async(text)=>{
+    const tr=await Promise.race([load(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),120000))]);
+    const out=await tr(prepTL(text));
+    return postEN(String(out[0].translation_text).trim());
+  };
+  // start downloading the model quietly after the game has loaded, so the first translation is quick
+  setTimeout(()=>load().catch(e=>console.warn('Hugging Face model could not load yet:',e)),4000);
+}
+// 2) Firebase: only play when logged in, then load the saved game
+let fb=null;
+try{fb=await import('./firebase.js');}catch(e){console.info('Firebase is not set up yet: running in preview mode.');}
+if(!fb){window.bootGame(null);}
+else{
+  let booted=false;
+  fb.onAuth(async user=>{
+    if(booted)return;
+    if(!user){location.href='index.html';return;}
+    booted=true;
+    window.cloud={uid:user.uid,email:user.email,save:s=>fb.saveGame(user.uid,s),logout:()=>fb.logout()};
+    fb.recordLogin(user,false).catch(()=>{});
+    let data=null;try{data=await fb.loadGame(user.uid);}catch(e){console.warn('Could not load save:',e);}
+    window.bootGame(data);
+  });
+}
+</script>
+</body>
+</html>

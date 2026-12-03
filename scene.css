@@ -1,0 +1,79 @@
+/* Shared pixel street-food scene + day/night themes (used by index.html and game.html) */
+:root,:root[data-time=night]{
+  --sky:linear-gradient(#17222e 0 22%,#1d2c3c 22% 44%,#25384c 44% 66%,#30465c 66%);
+  --b1:#2c3c4e;--b2:#223142;--win:#ffd36b;
+  --tent:#b84a2e;--tentIn:#ffb35c;--tentC:#5a2a22;--goods:#ffe08a;
+  --bulb:#ffd36b;--glow:drop-shadow(0 0 2px #ffb347) drop-shadow(0 0 5px rgba(255,170,70,.7));
+  --street:#3e4448;--street2:#565c5e;--dash:#8a8a80;--walk:#4a4842;--note:#d9cdf0}
+:root[data-time=day]{
+  --sky:linear-gradient(#86b6d2 0 26%,#9cc4da 26% 52%,#b6d4e2 52% 76%,#d2e4e6 76%);
+  --b1:#e3c98e;--b2:#cbbfad;--win:#8fb8d8;
+  --tent:#d0573a;--tentIn:#8a4a34;--tentC:#9a5240;--goods:#e0a050;
+  --bulb:#f6efe2;--glow:none;
+  --street:#a6a196;--street2:#c2bcae;--dash:#f3ead4;--walk:#d6cfc0;--note:#2a4a6a}
+/* page backdrop: the same pixel sky as inside the game (var(--sky)) with pixel clouds / stars */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='520' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff' fill-opacity='.85'%3E%3Crect x='100' y='70' width='40' height='10'/%3E%3Crect x='80' y='80' width='80' height='10'/%3E%3Crect x='70' y='90' width='110' height='10'/%3E%3Crect x='60' y='100' width='140' height='10'/%3E%3Crect x='552' y='40' width='32' height='8'/%3E%3Crect x='536' y='48' width='64' height='8'/%3E%3Crect x='528' y='56' width='88' height='8'/%3E%3Crect x='520' y='64' width='112' height='8'/%3E%3Crect x='378' y='250' width='48' height='12'/%3E%3Crect x='354' y='262' width='96' height='12'/%3E%3Crect x='342' y='274' width='132' height='12'/%3E%3Crect x='330' y='286' width='168' height='12'/%3E%3Crect x='788' y='330' width='28' height='7'/%3E%3Crect x='774' y='337' width='56' height='7'/%3E%3Crect x='767' y='344' width='77' height='7'/%3E%3Crect x='760' y='351' width='98' height='7'/%3E%3C/g%3E%3C/svg%3E") 0 0/900px 520px repeat,var(--sky);background-color:#9cc4da;background-attachment:fixed}
+:root[data-time=night] body,:root:not([data-time]) body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300' shape-rendering='crispEdges'%3E%3Cg fill='%23fff3d6'%3E%3Crect x='30' y='40' width='4' height='4' fill-opacity='0.9'/%3E%3Crect x='120' y='90' width='3' height='3' fill-opacity='0.6'/%3E%3Crect x='200' y='30' width='4' height='4' fill-opacity='0.8'/%3E%3Crect x='290' y='140' width='3' height='3' fill-opacity='0.7'/%3E%3Crect x='380' y='60' width='4' height='4' fill-opacity='0.9'/%3E%3Crect x='70' y='200' width='3' height='3' fill-opacity='0.6'/%3E%3Crect x='160' y='260' width='4' height='4' fill-opacity='0.8'/%3E%3Crect x='250' y='220' width='3' height='3' fill-opacity='0.5'/%3E%3Crect x='340' y='250' width='4' height='4' fill-opacity='0.7'/%3E%3Crect x='400' y='180' width='3' height='3' fill-opacity='0.6'/%3E%3Crect x='10' y='120' width='3' height='3' fill-opacity='0.5'/%3E%3Crect x='230' y='110' width='4' height='4' fill-opacity='0.6'/%3E%3C/g%3E%3C/svg%3E") 0 0/420px 300px repeat,var(--sky);background-color:#1d2c3c;background-attachment:fixed}
+svg{display:block}
+.scene{position:relative;width:100%;border:4px solid #4a2c20;box-shadow:0 6px 0 #4a2c20;overflow:hidden;display:flex;flex-direction:column}
+.sky{position:relative;min-height:520px;background:var(--sky);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-top:40px;overflow:hidden}
+.layer{position:absolute;left:0;right:0;pointer-events:none}
+.layer svg{width:100%;height:auto}
+.bgbase,.bgglow{bottom:0;height:0}
+.bgbase svg,.bgglow svg{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.bgbase.dim,.bgglow.dim{bottom:124px}
+.scene:not([data-loc=market]) .sky::before{content:"";position:absolute;left:0;right:0;bottom:0;height:128px;background:var(--walk);border-top:4px solid rgba(0,0,0,.22)}
+:root[data-time=night] .bgbase.dim,:root:not([data-time]) .bgbase.dim{filter:brightness(.5) saturate(.85)}
+:root[data-time=day] .bgglow{display:none}
+.bgglow{filter:drop-shadow(0 0 3px rgba(255,200,110,.6))}
+.scene[data-loc=pares] .street{background:repeating-linear-gradient(90deg,var(--dash) 0 18px,transparent 18px 34px) 50% 30px/60% 60px no-repeat,linear-gradient(var(--street2) 0 8px,var(--street) 8px)}
+.scene[data-loc=barangay] .street{background:linear-gradient(#e8c33a 0 6px,#cfc8b8 6px 30px,var(--street2) 30px 36px,var(--street) 36px)}
+.scene[data-loc=palengke] .street{background:linear-gradient(90deg,var(--dash) 0 24px,transparent 24px) 0 82px/56px 4px repeat-x,linear-gradient(#b9a890 0 8px,#9a8a76 8px)}
+:root[data-time=night] .scene[data-loc=palengke] .street{background:linear-gradient(90deg,var(--dash) 0 24px,transparent 24px) 0 82px/56px 4px repeat-x,linear-gradient(#5a5248 0 8px,#3e3832 8px)}
+:root[data-time=night] .scene[data-loc=barangay] .street{background:linear-gradient(#8a7428 0 6px,#6a665e 6px 30px,var(--street2) 30px 36px,var(--street) 36px)}
+.strings{top:0;filter:var(--glow)}
+.wr{fill:#2a1a14}.bl{fill:var(--bulb)}
+.b1{fill:var(--b1)}.b2{fill:var(--b2)}.w{fill:var(--win)}
+.tr{fill:var(--tent)}.tw{fill:#fff4e6}.ti{fill:var(--tentIn)}.tp{fill:#4a2c20}.tc{fill:var(--tentC)}.tg{fill:var(--goods)}
+.orb{position:absolute;right:6%;top:64px;pointer-events:none}
+.clouds,.stars{position:absolute;inset:0;pointer-events:none}
+.clouds span{position:absolute;animation:drift 18s steps(18) infinite alternate}
+@keyframes drift{to{transform:translateX(40px)}}
+.stars i{position:absolute;width:4px;height:4px;background:#fff3d6;animation:twinkle 2.4s steps(2) infinite}
+@keyframes twinkle{50%{opacity:.4}}
+:root[data-time=day] .stars,:root[data-time=day] .moon,:root[data-time=night] .clouds,:root[data-time=night] .sun{display:none}
+.scene-note{position:absolute;right:10px;bottom:8px;font-size:12px;background:#ffffff;color:#3b2620;border:2px solid #4a2c20;padding:0 6px;z-index:3}
+/* the cart */
+.cart{position:relative;z-index:2;width:min(480px,88%);display:flex;flex-direction:column;border:0;background:none;padding:0;font:inherit;color:inherit;margin-bottom:22px;text-align:left}
+button.cart{cursor:pointer}
+button.cart:active .cartbody{transform:translateY(3px);box-shadow:inset 0 8px 0 #c3c8d0,inset 0 12px 0 #4a2c20,0 3px 0 #4a2c20}
+button.cart:focus-visible{outline:3px dashed #fff4e6;outline-offset:4px}
+.carttop{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 10px;min-height:136px}
+.carttop>.vendor{position:absolute;left:52%;bottom:0;transform:translateX(-50%);z-index:0}
+.carttop>.case,.carttop>.wokwrap,.carttop>.bottles{position:relative;z-index:1}
+.case{width:40%;border:4px solid #4a2c20;border-bottom:0;background:linear-gradient(rgba(220,244,255,.6),rgba(170,215,240,.5));display:flex;flex-direction:column}
+.casesign{display:block;background:var(--tent);color:#fff4e6;border-bottom:4px solid #4a2c20;text-align:center;font-weight:700;font-size:15px;line-height:1.5;text-shadow:2px 2px 0 #4a2c20}
+.shelf{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px 6px;padding:6px 4px 4px;min-height:80px}
+.wokwrap{flex:1;display:flex;justify-content:center;align-items:flex-end}
+.smoke{position:absolute;left:50%;top:0}
+.smoke i{position:absolute;width:10px;height:10px;background:rgba(245,240,240,.7);animation:smoke 2.4s steps(8) infinite}
+.smoke i:nth-child(2){left:-28px;animation-delay:.8s}.smoke i:nth-child(3){left:24px;animation-delay:1.6s}
+@keyframes smoke{from{transform:translateY(0);opacity:.85}to{transform:translateY(-80px) scale(2);opacity:0}}
+.bottles{display:flex;align-items:flex-end;gap:3px}
+.cartbody{display:block;background:#f2c230;border:4px solid #4a2c20;box-shadow:inset 0 8px 0 #c3c8d0,inset 0 12px 0 #4a2c20,0 6px 0 #4a2c20;padding:20px 12px 12px}
+.panel{display:block;background:#2f5aa8;border:3px solid #4a2c20;color:#ffd84a;font-weight:700;font-size:20px;line-height:1.2;text-align:center;padding:12px 8px;text-shadow:2px 2px 0 #4a2c20}
+.wheel{position:absolute;bottom:-26px;z-index:3}.wheel.l{left:16px}.wheel.r{right:16px}
+.street{position:relative;height:118px;background:linear-gradient(90deg,var(--dash) 0 24px,transparent 24px) 0 82px/56px 4px repeat-x,linear-gradient(var(--street2) 0 8px,var(--street) 8px);border-top:4px solid #4a2c20}
+.walker{position:absolute;bottom:12px;left:-60px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:walk var(--d) steps(60) forwards}
+.walker svg{animation:bob .5s steps(2) infinite}
+.walker .paid{background:#ffd36b;border:2px solid #4a2c20;font-weight:700;font-size:13px;padding:0 6px;opacity:0;animation:pay var(--d) steps(1) forwards;white-space:nowrap;color:#3b2620}
+@keyframes walk{to{left:calc(100% + 20px)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes pay{0%,40%{opacity:0}48%,72%{opacity:1}80%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+
+/* AI background art (images/bg-day.png, images/bg-night.png) */
+.scene.hasbg .sky{background:var(--bgd) center bottom/cover no-repeat}
+:root[data-time=night] .scene.hasbg .sky,:root:not([data-time]) .scene.hasbg .sky{background:var(--bgn) center bottom/cover no-repeat}
+.scene.hasbg .sky::before{display:none}
+.scene.hasbg .strings,.scene.hasbg .bgbase,.scene.hasbg .bgglow,.scene.hasbg .orb,.scene.hasbg .clouds,.scene.hasbg .stars,.scene.hasbg .scene-note{display:none}

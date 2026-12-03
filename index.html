@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ihaw Overload</title>
+<script>(function(){var t;try{t=localStorage.getItem('ihaw-time')}catch(e){}if(!t){var h=new Date().getHours();t=h>=6&&h<18?'day':'night'}document.documentElement.dataset.time=t})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scene.css">
+<style>
+/* VOICE: cozy pixel-art title screen
+   IDEA: a game's start screen — big outlined title over a Filipino street-food cart in a night market
+   PICTURE: yellow-and-blue cart with wok and sauce bottles, red tents and string lights behind
+   COLOUR and TYPE: pixel game menu: sari-sari signage: yellow title with red shadow, red/blue/yellow pixel buttons, navy outlines, ukay-ukay striped awning · Silkscreen + DotGothic16 pixel type
+   LAYOUT: title scene left, cream sign-in box right; stacks on phones */
+:root{--ink:#33291f;--line:#3a2e26;--cream:#ffffff;--paper:#f2f6fa;--tomato:#d0573a;--teal:#c9532f;--mute:#5f6b78;--gold:#e8b64a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:400 16px/1.55 'DotGothic16',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+.wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:stretch;align-content:center;max-width:1200px;margin:0 auto;padding:28px max(4vw,16px);min-height:100vh}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.sky{min-height:560px;justify-content:space-between}
+.title{position:relative;z-index:2;text-align:center;padding:24px 16px 0}
+h1{margin:0;font:700 clamp(32px,5.4vw,58px)/1.05 'Silkscreen',monospace;background:linear-gradient(#fff3b0 0 18%,#ffd84a 18% 55%,#f2b62a 55%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #c8372d) drop-shadow(4px 0 0 #1b2a55) drop-shadow(-4px 0 0 #1b2a55) drop-shadow(0 4px 0 #1b2a55) drop-shadow(0 -4px 0 #1b2a55) drop-shadow(0 5px 0 #1b2a55)}
+.tag{display:inline-block;margin:18px auto 0;max-width:34ch;background:var(--cream);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);padding:4px 12px;font-size:16px}
+.logoimg{display:block;margin:0 auto 10px;width:min(160px,40%);height:auto;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #1b2a55)}
+.logo{display:inline-block;background:var(--cream);border:2px dashed var(--line);font-size:13px;padding:2px 10px;margin-bottom:14px}
+.timebtn{position:absolute;left:10px;top:10px;z-index:4;display:flex;align-items:center;gap:6px;background:var(--cream);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);padding:4px 10px;font-weight:700;cursor:pointer;min-height:40px}
+.timebtn:active{transform:translateY(3px);box-shadow:none}
+.card{position:relative;display:flex;flex-direction:column;background:#ffffff;box-shadow:6px 0 #1b2a55,-6px 0 #1b2a55,0 -6px #1b2a55,0 6px #1b2a55,0 14px #1b2a55;margin:6px;padding:0 0 24px}
+.awning{display:block;position:relative;height:46px;background:repeating-linear-gradient(90deg,#2b4fa8 0 24px,#f4f1ea 24px 48px);border-bottom:4px solid #1b2a55}
+.awning::after{content:"";position:absolute;left:0;right:0;top:100%;margin-top:4px;height:8px;background:repeating-linear-gradient(90deg,transparent 0 4px,#2b4fa8 4px 20px,transparent 20px 28px,#dfe5ea 28px 44px,transparent 44px 48px)}
+.tags{display:flex;justify-content:center;gap:8px;margin-top:-2px;position:relative;z-index:1}
+.tags span{background:#ffd84a;color:#c8372d;font:700 12px 'Silkscreen',monospace;padding:6px 5px 4px;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-2px;box-shadow:2px 0 #1b2a55,-2px 0 #1b2a55,0 2px #1b2a55}
+.inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 26px 0}
+.ptitle{margin:6px 0 4px;text-align:center;font:700 clamp(34px,4.6vw,48px)/1.15 'Silkscreen',monospace;background:linear-gradient(#fff3b0 0 18%,#ffd84a 18% 55%,#f2b62a 55%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #c8372d) drop-shadow(3px 0 0 #1b2a55) drop-shadow(-3px 0 0 #1b2a55) drop-shadow(0 3px 0 #1b2a55) drop-shadow(0 -3px 0 #1b2a55) drop-shadow(0 4px 0 #1b2a55)}
+.sub{color:#5f6b78;margin:4px 0 18px;text-align:center;font-size:17px}
+.pbtn{--c:#d63a2e;--hi:#f2705c;--lo:#a3271f;--edge:#a3271f;border:0;background:var(--c);color:#f7f5ef;font:700 16px/1 'Silkscreen',monospace;padding:14px 12px 16px;cursor:pointer;text-shadow:2px 2px 0 var(--lo);
+  box-shadow:inset 0 4px 0 var(--hi),inset 4px 0 0 var(--hi),inset 0 -6px 0 var(--lo),inset -4px 0 0 var(--edge),4px 0 #1b2a55,-4px 0 #1b2a55,0 -4px #1b2a55,0 4px #1b2a55,0 8px #1b2a55;margin:4px 4px 12px;min-height:48px}
+.pbtn:active{transform:translateY(4px);box-shadow:inset 0 4px 0 var(--hi),inset 4px 0 0 var(--hi),inset 0 -6px 0 var(--lo),inset -4px 0 0 var(--edge),4px 0 #1b2a55,-4px 0 #1b2a55,0 -4px #1b2a55,0 4px #1b2a55}
+.pbtn.blue{--c:#2f5bb7;--hi:#5f88dc;--lo:#1f3f86;--edge:#1f3f86;text-shadow:2px 2px 0 #1f3f86}
+.pbtn.green{--c:#ffd84a;--hi:#fff0a0;--lo:#e0a41e;--edge:#e0a41e;color:#1b2a55;text-shadow:2px 2px 0 #fff0a0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.tabs .pbtn[aria-selected=false]{filter:saturate(.35) brightness(.95);opacity:.75}
+label{display:block;font:700 13px 'Silkscreen',monospace;margin:14px 0 8px;color:#1b2a55}
+input{width:calc(100% - 8px);margin:0 4px;padding:10px 12px;border:0;background:#fff;font:400 18px 'DotGothic16',system-ui,sans-serif;min-height:48px;color:#1b2a55;box-shadow:inset 0 4px 0 #e3e9ef,4px 0 #1b2a55,-4px 0 #1b2a55,0 -4px #1b2a55,0 4px #1b2a55}
+input:focus{outline:none;box-shadow:inset 0 4px 0 #e3e9ef,4px 0 #d63a2e,-4px 0 #d63a2e,0 -4px #d63a2e,0 4px #d63a2e}
+.go{width:calc(100% - 8px);margin-top:22px;font-size:20px;padding:16px 12px 18px}
+.pbtn:focus-visible{outline:3px dashed #d63a2e;outline-offset:8px}
+.timebtn:focus-visible{outline:3px dashed #1b2a55;outline-offset:3px}
+.err{color:#c8372d;font-size:16px;min-height:24px;margin-top:6px;text-align:center}
+.preview{margin:8px 0 0;font-size:14px;color:#5f6b78;border-top:4px dotted #dfe5ea;padding-top:10px}
+/* STEP 1: intro screen — vendor getting ready, strays to adopt, then LOG IN / SIGN UP */
+.intro{max-width:1100px;margin:0 auto;padding:28px max(4vw,16px);min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.intro .sky{min-height:620px;justify-content:space-between}
+.intro .logoimg{width:min(120px,30%);margin-bottom:6px}
+.intro .crew{margin-top:40px}
+.crew{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:clamp(12px,3vw,40px);width:min(860px,94%);margin-bottom:-4px}
+.parked{justify-self:end;position:relative;width:clamp(150px,20vw,210px);margin-bottom:26px}
+.parked .tarp{display:block;height:58px;margin:0 10px;background:repeating-linear-gradient(90deg,#2b4fa8 0 18px,#f4f1ea 18px 36px);border:4px solid #4a2c20;border-bottom:0}
+.parked .body{display:block;background:#f2c230;border:4px solid #4a2c20;box-shadow:0 6px 0 #4a2c20;padding:10px}
+.parked .body span{display:block;background:#2f5aa8;border:3px solid #4a2c20;color:#ffd84a;font:700 13px/1.2 'Silkscreen',monospace;text-align:center;padding:6px 4px;text-shadow:2px 2px 0 #4a2c20}
+.parked .sign{position:absolute;left:50%;top:-26px;transform:translateX(-50%) rotate(-4deg);background:#d9b98a;border:3px solid #4a2c20;font:700 12px 'Silkscreen',monospace;padding:3px 8px;white-space:nowrap;color:#4a2c20}
+.parked .w{position:absolute;bottom:-28px}.parked .w.l{left:8px}.parked .w.r{right:8px}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center}
+.hero .fr{display:block;line-height:0}.hero .fr+.fr{position:absolute;left:0;bottom:0}
+.hero .fr.a{animation:waveA 1s steps(1) infinite}.hero .fr.b{animation:waveB 1s steps(1) infinite}
+@keyframes waveA{0%{opacity:1}50%{opacity:0}}@keyframes waveB{0%{opacity:0}50%{opacity:1}}
+.bubble{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);background:#fff;border:3px solid #1b2a55;box-shadow:0 3px 0 #1b2a55;padding:6px 12px;white-space:nowrap;font-size:16px;color:#1b2a55}
+.bubble::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#1b2a55}
+.strays{position:relative;justify-self:start;display:flex;align-items:flex-end;gap:18px;margin-bottom:2px}
+.stray{position:relative;display:flex;flex-direction:column;align-items:center;line-height:0}
+.stray .hrt{position:absolute;bottom:100%;margin-bottom:6px;animation:float 1.6s ease-in-out infinite}
+.stray:nth-child(2) .hrt{animation-delay:.5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.adopt{position:absolute;bottom:calc(100% + 34px);left:-6px;background:#ffd84a;border:3px solid #1b2a55;box-shadow:0 3px 0 #1b2a55;padding:3px 8px;font:700 12px 'Silkscreen',monospace;color:#1b2a55;white-space:nowrap;transform:rotate(3deg)}
+.intro .street{height:auto;padding:34px 16px 30px;display:flex;justify-content:center}
+.start{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(440px,100%)}
+.start .pbtn{margin:4px;font-size:18px}
+.back{position:absolute;right:10px;top:10px;z-index:4;background:var(--cream);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);padding:4px 10px;font-weight:700;cursor:pointer;min-height:40px}
+.back:active{transform:translateY(3px);box-shadow:none}
+.back:focus-visible{outline:3px dashed #1b2a55;outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:700px){.crew{display:flex;justify-content:center;gap:18px;margin-top:70px}.parked{display:none}.strays{gap:10px}.bubble{font-size:14px;padding:4px 8px}.adopt{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.hero .fr.a,.hero .fr.b,.stray .hrt{animation:none}.hero .fr.b{opacity:0}}
+</style>
+</head>
+<body>
+<main class="intro" id="intro">
+  <div id="introRoot">
+  <section class="scene" aria-label="The vendor getting ready, with two stray pets">
+    <div class="sky">
+      <div class="clouds" data-p="clouds"></div>
+      <div class="stars" data-p="stars"></div>
+      <div class="orb" data-p="orb"></div>
+      <div class="layer bgbase" data-p="bgbase"></div>
+      <div class="layer bgglow" data-p="bgglow"></div>
+      <div class="layer strings" data-p="lights"></div>
+      <div class="title">
+        <img class="logoimg" src="images/logo.png" alt="Ihaw Overload logo" onerror="this.outerHTML='<span class=&quot;logo&quot;>Logo → AI image #1</span>'">
+        <h1>IHAW<br>OVERLOAD</h1>
+        <p class="tag">Grow your Filipino street-food cart. It keeps selling even while you're away.</p>
+      </div>
+      <div class="crew">
+        <div class="parked" aria-hidden="true">
+          <span class="sign">SARADO PA</span>
+          <span class="tarp"></span>
+          <span class="body"><span>IHAW OVERLOAD</span></span>
+          <span class="w l" id="w1"></span><span class="w r" id="w2"></span>
+        </div>
+        <div class="hero">
+          <span class="bubble">Tara, ihaw na tayo!</span>
+          <span class="fr a" id="v1"></span><span class="fr b" id="v2"></span>
+        </div>
+        <div class="strays">
+          <span class="adopt">AMPUNIN MO KAMI?</span>
+          <span class="stray"><span class="hrt" id="h1"></span><span id="dog"></span></span>
+          <span class="stray"><span class="hrt" id="h2"></span><span id="cat"></span></span>
+        </div>
+      </div>
+      <button class="timebtn" aria-label="Switch between day and night"><span class="themeIc"></span><span class="themeTx"></span></button>
+    </div>
+    <div class="street">
+      <div class="start">
+        <button class="pbtn" id="goLogin">LOG IN</button>
+        <button class="pbtn blue" id="goSign">SIGN UP</button>
+      </div>
+    </div>
+  </section>
+  </div>
+</main>
+<div class="wrap" id="step2" hidden>
+  <div id="cartRoot" style="display:contents">
+  <section class="scene" aria-label="Filipino street-food cart">
+    <div class="sky">
+      <div class="clouds" data-p="clouds"></div>
+      <div class="stars" data-p="stars"></div>
+      <div class="orb" data-p="orb"></div>
+      <div class="layer bgbase" data-p="bgbase"></div>
+      <div class="layer bgglow" data-p="bgglow"></div>
+      <div class="layer strings" data-p="lights"></div>
+      <div class="title">
+        <img class="logoimg" src="images/logo.png" alt="Ihaw Overload logo" onerror="this.outerHTML='<span class=&quot;logo&quot;>Logo → AI image #1</span>'">
+        <h1>IHAW<br>OVERLOAD</h1>
+        <p class="tag">Grow your Filipino street-food cart. It keeps selling even while you're away.</p>
+      </div>
+      <div class="cart">
+        <span class="carttop">
+          <span class="vendor" data-p="vendor"></span>
+          <span class="case"><span class="casesign">IHAW OVERLOAD</span><span class="shelf" id="caseFood"></span></span>
+          <span class="wokwrap"><span class="smoke"><i></i><i></i><i></i></span><span data-p="wok"></span></span>
+          <span class="bottles" data-p="bottles"></span>
+        </span>
+        <span class="cartbody"><span class="panel">FISHBALL · ISAW · KWEK‑KWEK</span></span>
+        <span class="wheel l" data-p="wheel"></span><span class="wheel r" data-p="wheel"></span>
+      </div>
+      <button class="timebtn" aria-label="Switch between day and night"><span class="themeIc"></span><span class="themeTx"></span></button>
+      <button class="back" id="back" aria-label="Back to the start screen">◀ BACK</button>
+    </div>
+    <div class="street"></div>
+  </section>
+  </div>
+
+  <section class="card">
+    <span class="awning"></span>
+    <div class="tags" aria-hidden="true"><span>OPEN</span><span>NA!</span></div>
+    <div class="inner">
+      <h2 class="ptitle" id="head">LOG IN</h2>
+      <p class="sub" id="sub">Welcome back! Your cart is waiting.</p>
+      <div class="tabs" role="tablist">
+        <button class="pbtn" role="tab" id="tLogin" aria-selected="true">LOG IN</button>
+        <button class="pbtn blue" role="tab" id="tSign" aria-selected="false">SIGN UP</button>
+      </div>
+      <form id="f" novalidate>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+        <button class="pbtn green go" id="go" type="submit">START COOKING</button>
+        <div class="err" id="err" role="alert"></div>
+      </form>
+      <p class="preview">Preview mode: any email and a 6+ character password will work. Real Firebase sign-in comes in the real build.</p>
+    </div>
+  </section>
+</div>
+<script src="scene.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// Preview login (used until Firebase is set up). firebase.js replaces this with real sign-in.
+window.doLogin=window.doLogin||(async(mode,email)=>{try{localStorage.setItem('ihaw-user',JSON.stringify({email,since:Date.now()}))}catch(x){}});
+Pixel.buildScene($('introRoot'));
+Pixel.buildScene($('cartRoot'));
+$('caseFood').innerHTML=['fishball','isaw','kwek','bbq','betamax','isaw'].map(f=>Pixel.sprite(f,2)).join('');
+// intro: waving vendor, parked cart wheels, strays
+$('v1').innerHTML=Pixel.waver(7,0);$('v2').innerHTML=Pixel.waver(7,1);
+$('w1').innerHTML=$('w2').innerHTML=Pixel.wheel(4);
+$('dog').innerHTML=Pixel.pet('dog',6);$('cat').innerHTML=Pixel.pet('cat',6);
+$('h1').innerHTML=$('h2').innerHTML=Pixel.heart(3);
+function updTheme(){const day=Pixel.getTime()==='day';
+  document.querySelectorAll('.themeIc').forEach(e=>e.innerHTML=day?Pixel.moon(3):Pixel.sun(3));
+  document.querySelectorAll('.themeTx').forEach(e=>e.textContent=day?'Night':'Day');}
+updTheme();document.querySelectorAll('.timebtn').forEach(b=>b.onclick=()=>{Pixel.toggleTime();updTheme();});
+// step 1 -> step 2 (login card). Browser Back returns to the start screen.
+function show(step,m){const two=step===2;$('intro').hidden=two;$('step2').hidden=!two;
+  if(two){setMode(m||'login');window.scrollTo(0,0);setTimeout(()=>$('email').focus(),50);}else{window.scrollTo(0,0);}}
+function openStep(m){history.pushState({m},'','#'+(m==='sign'?'signup':'login'));show(2,m);}
+$('goLogin').onclick=()=>openStep('login');$('goSign').onclick=()=>openStep('sign');
+$('back').onclick=()=>{if(history.state&&history.state.m)history.back();else{history.replaceState(null,'',location.pathname);show(1);}};
+addEventListener('popstate',()=>{const h=location.hash;if(h==='#login'||h==='#signup')show(2,h==='#signup'?'sign':'login');else show(1);});
+function setMode(m){$('tLogin').setAttribute('aria-selected',m==='login');$('tSign').setAttribute('aria-selected',m==='sign');
+  $('head').textContent=m==='login'?'LOG IN':'SIGN UP';
+  $('sub').textContent=m==='login'?'Welcome back! Your cart is waiting.':'Open your own street-food cart.';
+  $('go').textContent=m==='login'?'START COOKING':'OPEN MY CART';$('err').textContent='';}
+$('tLogin').onclick=()=>setMode('login');$('tSign').onclick=()=>setMode('sign');
+if(location.hash==='#login'||location.hash==='#signup')show(2,location.hash==='#signup'?'sign':'login');
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=$('email').value.trim(),pw=$('pw').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('err').textContent='Please enter a valid email.';return;}
+  if(pw.length<6){$('err').textContent='Password needs at least 6 characters.';return;}
+  const mode=$('tSign').getAttribute('aria-selected')==='true'?'sign':'login';
+  $('go').disabled=true;$('err').textContent='';
+  window.doLogin(mode,email,pw).then(()=>{location.href='game.html';}).catch(err=>{$('err').textContent=err.message||'Something went wrong. Try again.';}).finally(()=>{$('go').disabled=false;});
+});
+}
+</script>
+<script type="module">
+// Real sign-in with Firebase Authentication (only if firebase-config.js exists)
+let fb=null;
+try{fb=await import('./firebase.js');}catch(e){console.info('Firebase is not set up yet: running in preview mode.');}
+if(fb){
+  const msg={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email yet. Try Sign up.','auth/email-already-in-use':'That email already has an account. Try Log in.','auth/weak-password':'Password needs at least 6 characters.','auth/invalid-email':'Please enter a valid email.','auth/too-many-requests':'Too many tries. Wait a moment and try again.','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Firebase key is not right yet (check firebase-config.js).','auth/operation-not-allowed':'Email/Password sign-in is not turned on in Firebase yet.','auth/network-request-failed':'No internet connection. Check it and try again.'};
+  window.doLogin=async(mode,email,pw)=>{try{if(mode==='sign')await fb.signUp(email,pw);else await fb.logIn(email,pw);}catch(e){console.error(e);throw new Error(msg[e.code]||('Something went wrong. Try again. ('+(e.code||e.message)+')'));}};
+  const note=document.querySelector('.preview');if(note)note.textContent='Your stall is saved to your account, so you can pick up where you left off.';
+  let first=true;fb.onAuth(u=>{if(first&&u)location.href='game.html';first=false;});
+}
+</script>
+</body>
+</html>
