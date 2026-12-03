@@ -24,7 +24,7 @@ Regular customers (suki) walk up and ask for food in Taglish. Many players don't
 - **What it does:** When a suki asks for food in Taglish, tapping **Translate** runs their line through the model. The game shows a clean English version of the order in big text, and the AI's own translation underneath ("Hugging Face AI says: …").
 - **Why:** It makes the game playable for people who don't speak Tagalog and teaches them real street-food phrases.
 - **How it runs:** The model runs in the player's browser. It downloads once (about 75 MB), then the browser caches it. There's no server and no token, so nothing secret is in this repo.
-- The Space code is in `hf-space/index.html`. The game's version is at the bottom of `game.html`, and the model name is in `settings.js`.
+- The Space's code is its `index.html` (see the **Files** tab on the Space). The game's version is at the bottom of `game.html`, and the model name is in `settings.js`.
 
 ## AI-generated images
 | File | Used for | Tool | Prompt |
@@ -67,7 +67,7 @@ I built the project in stages with Claude instead of asking for everything in on
 - **The suki card pushed the whole page down** when it appeared. It now appears inside the scene as a customer with a speech bubble, so nothing else moves.
 - **The translated text was hard to read.** I made it bigger, darker and boxed, with an "IN ENGLISH" label.
 - **The location backgrounds were hidden behind the cart.** I moved them up so they sit behind the cart on a sidewalk.
-- **Keeping secrets out of a public repo.** My Firebase config is in `firebase-config.js`, which is in `.gitignore`. The Hugging Face Space is public, so no token is needed.
+- **Keeping secrets out of a public repo.** There are no passwords, tokens, private keys or `.env` files in this repo. At first I kept `firebase-config.js` out too. To put the game online with GitHub Pages, I added it: Firebase's web config only identifies the project and is meant to be included in web pages. The data is protected by the Firestore rules in `firestore.rules`, so each player can only read and write their own records. The Hugging Face Space is public, so no token is needed.
 - **Gradio Spaces became paid.** My plan was a Gradio Space running the model in Python, but Hugging Face now only lets free accounts create Static Spaces. So I ran the same model in the browser with Transformers.js instead, and made a Static Space that demos it.
 - **The AI translation wasn't accurate.** A general many-languages model gave odd results, so I switched to a Tagalog-only model. It still struggled with Taglish and food names (it read "isaw" as "irons"). I added a small food glossary: food names are swapped for everyday English words before translating, then swapped back after. It's still a first draft, so the game shows a clean English order in big text and the AI's attempt underneath. That way players always understand, and you can still see what the AI did.
 - **The model takes a moment to load the first time.** The game starts downloading it quietly a few seconds after loading, shows "Translating…" while it works, and falls back to the clean English line if it can't load.
@@ -80,7 +80,9 @@ Not used. An offline chatbot or an automation didn't add anything useful to this
 
 ## How to run it
 1. Clone this repository.
-2. Copy `firebase-config.example.js` to `firebase-config.js` and paste in your own Firebase web config. (Without it, the game runs in preview mode and saves in the browser only.)
+2. `firebase-config.js` has my Firebase web config. To use your own Firebase project, replace it using `firebase-config.example.js` as a template. (Without it, the game runs in preview mode and saves in the browser only.)
+
+**Play online:** https://toastmalone3007.github.io/ihaw-overload/
 3. In the Firebase console, turn on **Authentication → Email/Password**, create a **Firestore** database, and paste the rules from `firestore.rules` under **Firestore → Rules**.
 4. `settings.js` already names the Hugging Face model. No token is needed.
 5. Start a local server in the folder (for example the VS Code **Live Server** extension) and open `index.html`.

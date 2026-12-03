@@ -150,7 +150,9 @@ window.Pixel=(()=>{
   // the others use images/<location>-day.png + <location>-night.png. Missing images fall back to the pixel scene.
   function applyArt(){ROOTS.forEach((loc,root)=>{const sc=root.querySelector('.scene');if(!sc)return;const a=ART[loc];const on=!!a;
     sc.classList.toggle('hasbg',on);if(on){sc.style.setProperty('--bgd',`url("${a.day}")`);sc.style.setProperty('--bgn',`url("${a.night}")`);}});}
-  const tryImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(src);i.onerror=()=>r(null);i.src=src;});
+  const tryOne=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(src);i.onerror=()=>r(null);i.src=src;});
+  // look in images/ first, then next to the page (on GitHub the pictures sit in the main folder)
+  const tryImg=src=>tryOne(src).then(r=>r||tryOne(src.replace('images/','')));
   [['market','images/bg-day.png','images/bg-night.png'],['palengke','images/palengke-day.png','images/palengke-night.png'],
    ['barangay','images/barangay-day.png','images/barangay-night.png'],['pares','images/pares-day.png','images/pares-night.png']]
    .forEach(([loc,dp,np])=>Promise.all([tryImg(dp),tryImg(np)]).then(([d,n])=>{if(d||n){ART[loc]={day:d||n,night:n||d};applyArt();window.dispatchEvent(new Event('pixel-art'));}}));
